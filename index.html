@@ -117,28 +117,93 @@
         @keyframes drawerInRtl { from { transform: translateX(100%); } to { transform: translateX(0); } }
         .drawer-item { width: 100%; display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.85rem; border-radius: 0.9rem; font-size: 0.85rem; font-weight: 800; transition: background-color 0.15s, transform 0.1s; text-align: start; }
         .drawer-item:active { transform: scale(0.98); }
+
+        /* ========================================== */
+        /* ثيمات المواسم (Seasonal Themes)            */
+        /* ========================================== */
+        /* 🎄 ثيم ديسمبر وأعياد الميلاد */
+        body.season-december header {
+            background: linear-gradient(135deg, #064e3b 0%, #7f1d1d 100%) !important;
+            border-bottom: 2px solid #fbbf24;
+        }
+        body.season-december:not(.dark) {
+            background-color: #f0fdf4;
+        }
+        body.season-december .date-divider {
+            background: linear-gradient(90deg, rgba(220,38,38,0.14), rgba(5,150,105,0.06));
+            border-right-color: #dc2626;
+        }
+        #snowContainer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 25;
+            overflow: hidden;
+        }
+        .snowflake {
+            position: absolute;
+            top: -20px;
+            color: #ffffff;
+            text-shadow: 0 0 4px rgba(15, 23, 42, 0.35);
+            user-select: none;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            to { transform: translateY(105vh) rotate(360deg); }
+        }
+
+        /* 🌙 ثيم رمضان */
+        body.season-ramadan header {
+            background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 60%, #78350f 100%) !important;
+            border-bottom: 2px solid #f59e0b;
+        }
+        body.season-ramadan:not(.dark) {
+            background-color: #faf5ff;
+        }
+        body.season-ramadan .date-divider {
+            background: linear-gradient(90deg, rgba(217,119,6,0.18), rgba(109,40,217,0.05));
+            border-right-color: #d97706;
+        }
+
+        /* ☀️ ثيم الصيف */
+        body.season-summer header {
+            background: linear-gradient(135deg, #0369a1 0%, #0d9488 100%) !important;
+            border-bottom: 2px solid #fde047;
+        }
+        body.season-summer:not(.dark) {
+            background-color: #f0f9ff;
+        }
     </style>
 </head>
 <body class="text-slate-800 pb-24 select-none">
 
-    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-lg">
+    <!-- حاوية تساقط الثلوج لثيم ديسمبر -->
+    <div id="snowContainer" class="hidden"></div>
+
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-lg transition-all duration-300">
+        <!-- شريط ترحيبي موسمي يظهر تلقائياً في المواسم -->
+        <div id="seasonBanner" class="hidden bg-black/25 text-amber-200 text-[11px] font-extrabold text-center py-1 px-3 border-b border-white/10"></div>
+
         <div class="max-w-3xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-                <button onclick="openDrawer()" class="p-2.5 bg-slate-800 hover:bg-slate-700 rounded-xl transition active:scale-95 shrink-0">
+                <button onclick="openDrawer()" class="p-2.5 bg-slate-800/80 hover:bg-slate-700 rounded-xl transition active:scale-95 shrink-0">
                     <i data-lucide="menu" class="w-5 h-5 text-emerald-400"></i>
                 </button>
                 <div class="min-w-0">
-                    <h1 class="font-extrabold text-base leading-tight truncate" data-i18n="appTitle">متتبع الصلاحية</h1>
+                    <h1 class="font-extrabold text-base leading-tight truncate flex items-center gap-1.5">
+                        <span id="seasonIcon" class="hidden"></span>
+                        <span data-i18n="appTitle">متتبع الصلاحية</span>
+                    </h1>
                     <p id="syncBadge" class="text-[10px] font-bold"></p>
                 </div>
             </div>
-            <button onclick="triggerAlertCheck(true)" class="relative p-2.5 bg-slate-800 hover:bg-slate-700 rounded-xl transition active:scale-95 shrink-0">
+            <button onclick="triggerAlertCheck(true)" class="relative p-2.5 bg-slate-800/80 hover:bg-slate-700 rounded-xl transition active:scale-95 shrink-0">
                 <i data-lucide="bell-ring" class="w-5 h-5 text-amber-400"></i>
                 <span id="alertBadge" class="hidden absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
             </button>
         </div>
 
-        <div class="bg-slate-800/90 border-t border-slate-700/80 px-3 py-2">
+        <div class="bg-slate-800/75 border-t border-white/10 px-3 py-2">
             <div class="max-w-3xl mx-auto grid grid-cols-4 gap-2 text-center">
                 <button onclick="setStatusFilter('expired')" class="bg-red-500/15 border border-red-500/40 rounded-xl py-1 active:scale-95 transition">
                     <div id="count-expired" class="text-base font-extrabold text-red-400 leading-none">0</div>
@@ -191,6 +256,10 @@
                     <i data-lucide="sparkles" class="w-5 h-5 text-purple-600"></i>
                     <span class="flex-1" data-i18n="aiTitle">المساعد الذكي</span>
                 </button>
+                <button onclick="closeDrawer(); openApiModal()" class="drawer-item bg-slate-100 hover:bg-slate-200 text-slate-800">
+                    <i data-lucide="webhook" class="w-5 h-5 text-teal-600"></i>
+                    <span class="flex-1" data-i18n="apiMenuBtn">الربط البرمجي (API)</span>
+                </button>
                 <button onclick="closeDrawer(); openBackupModal()" class="drawer-item bg-slate-100 hover:bg-slate-200 text-slate-800">
                     <i data-lucide="database-backup" class="w-5 h-5 text-sky-600"></i>
                     <span class="flex-1" data-i18n="menuBackup">النسخ الاحتياطي</span>
@@ -204,6 +273,22 @@
                 </div>
 
                 <hr class="border-slate-200 my-2">
+
+                <!-- اختيار ثيم الموسم -->
+                <div class="bg-slate-100 rounded-2xl p-2.5 space-y-1.5">
+                    <div class="flex items-center gap-2 text-xs font-extrabold text-slate-700 px-1">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-rose-500"></i>
+                        <span data-i18n="seasonTitle">ثيم الموسم</span>
+                    </div>
+                    <select id="seasonSelect" onchange="setSeasonTheme(this.value)"
+                        class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-extrabold text-slate-800 focus:outline-none focus:border-emerald-600">
+                        <option value="auto" data-i18n="seasonAuto">✨ تلقائي (حسب الشهر)</option>
+                        <option value="default" data-i18n="seasonDefault">🏪 عادي (افتراضي)</option>
+                        <option value="december" data-i18n="seasonDecember">🎄 ديسمبر وأعياد الميلاد</option>
+                        <option value="ramadan" data-i18n="seasonRamadan">🌙 أجواء رمضان</option>
+                        <option value="summer" data-i18n="seasonSummer">☀️ الصيف والعروض</option>
+                    </select>
+                </div>
 
                 <button onclick="toggleLanguage()" class="drawer-item bg-slate-100 hover:bg-slate-200 text-slate-800">
                     <i data-lucide="languages" class="w-5 h-5 text-emerald-600"></i>
@@ -301,6 +386,50 @@
             <i data-lucide="plus-circle" class="w-6 h-6"></i>
             <span data-i18n="addBtn">إضافة صنف / مسح باركود</span>
         </button>
+    </div>
+
+    <!-- نافذة API والربط مع التطبيقات الأخرى -->
+    <div id="apiModal" class="hidden fixed inset-0 z-[56] bg-slate-950/85 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+        <div class="bg-white rounded-3xl max-w-2xl w-full mx-auto my-4 shadow-2xl overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between sticky top-0 z-10">
+                <h3 class="font-extrabold text-base flex items-center gap-2">
+                    <i data-lucide="webhook" class="w-5 h-5 text-teal-400"></i>
+                    <span data-i18n="apiModalTitle">واجهة الربط البرمجي (API)</span>
+                </h3>
+                <button onclick="closeApiModal()" class="bg-slate-800 p-1.5 rounded-xl text-slate-300 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+                <p class="text-slate-600 font-semibold leading-relaxed" data-i18n="apiDesc">
+                    يمكنك ربط أي تطبيق خارجي (تطبيق كاشير، جرد، أو تطبيق هاتف آخر) لقراءة وإضافة وتحديث المنتجات مباشرة عبر قاعدة البيانات السحابية أو عبر أوامر JavaScript.
+                </p>
+
+                <div class="bg-teal-50 border border-teal-200 rounded-2xl p-3.5 space-y-2">
+                    <div class="font-extrabold text-teal-900 flex items-center justify-between">
+                        <span>1️⃣ رابط REST API المباشر (لقراءة المنتجات من أي تطبيق)</span>
+                        <button onclick="copyApiText('apiRestUrl')" class="bg-teal-600 text-white px-2.5 py-1 rounded-lg text-[11px]">نسخ</button>
+                    </div>
+                    <pre id="apiRestUrl" dir="ltr" class="bg-slate-900 text-emerald-300 p-2.5 rounded-xl overflow-x-auto text-[11px] font-mono"></pre>
+                </div>
+
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 space-y-2">
+                    <div class="font-extrabold text-sky-900 flex items-center justify-between">
+                        <span>2️⃣ إضافة منتج جديد من تطبيق خارجي (POST JSON)</span>
+                        <button onclick="copyApiText('apiPostSample')" class="bg-sky-600 text-white px-2.5 py-1 rounded-lg text-[11px]">نسخ</button>
+                    </div>
+                    <pre id="apiPostSample" dir="ltr" class="bg-slate-900 text-sky-300 p-2.5 rounded-xl overflow-x-auto text-[11px] font-mono"></pre>
+                </div>
+
+                <div class="bg-violet-50 border border-violet-200 rounded-2xl p-3.5 space-y-2">
+                    <div class="font-extrabold text-violet-900 flex items-center justify-between">
+                        <span>3️⃣ الربط داخل تطبيق ويب أو WebView (JavaScript SDK)</span>
+                        <button onclick="copyApiText('apiJsSample')" class="bg-violet-600 text-white px-2.5 py-1 rounded-lg text-[11px]">نسخ</button>
+                    </div>
+                    <pre id="apiJsSample" dir="ltr" class="bg-slate-900 text-amber-200 p-2.5 rounded-xl overflow-x-auto text-[11px] font-mono"></pre>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- نافذة تفاصيل المنتج -->
@@ -739,7 +868,7 @@
         </div>
     </div>
 
-    <!-- شاشة الدخول (بدون تسجيل ذاتي: الحسابات ينشئها المدير فقط) -->
+    <!-- شاشة الدخول -->
     <div id="authScreen" class="fixed inset-0 z-[90] bg-slate-900 overflow-y-auto">
         <div class="min-h-full flex items-center justify-center p-4">
             <div class="w-full max-w-md">
@@ -798,8 +927,7 @@
 
 <script>
 // ==========================================================
-// ⚙️ الخطوة المهمة: الصق إعدادات Firebase الخاصة بك هنا
-// (راجع الشرح خطوة بخطوة). طالما القيم "PASTE_..." يعمل التطبيق محلياً فقط.
+// ⚙️ إعدادات Firebase
 // ==========================================================
 const FIREBASE_CONFIG = {
     apiKey: "AIzaSyBqruXmy6oz9jV4EJtZt7Zq6hnyO-vBhv8",
@@ -811,15 +939,6 @@ const FIREBASE_CONFIG = {
     measurementId: "G-DPBX36PCXT"
 };
 
-// ==========================================
-// بيانات مضمّنة
-// ==========================================
-// ==========================================================
-// 🔐 إعدادات الحسابات
-// 1) ضع إيميل المدير (أنت) هنا. هذا الحساب ينشئ حسابات الموظفين.
-// 2) أنشئ حساب المدير من Firebase Console > Authentication > Users > Add user
-// 3) الصق قواعد Firestore (موجودة في الشرح) وانشرها.
-// ==========================================================
 const ADMIN_EMAILS = ['admin@example.com'];
 
 const EMBEDDED_DATA = {
@@ -832,6 +951,13 @@ const EMBEDDED_DATA = {
 const I18N = {
     ar: {
         menuBackup: 'النسخ الاحتياطي', menuLang: 'اللغة', menuTheme: 'الوضع الليلي / النهاري',
+        seasonTitle: 'ثيم الموسم', seasonAuto: '✨ تلقائي (حسب الشهر)', seasonDefault: '🏪 عادي (افتراضي)',
+        seasonDecember: '🎄 ديسمبر وأعياد الميلاد', seasonRamadan: '🌙 أجواء رمضان', seasonSummer: '☀️ الصيف والعروض',
+        decemberBanner: '🎄✨ موسم الأعياد السعيدة — كل عام وأنتم بخير! ❄️🎁',
+        ramadanBanner: '🌙✨ رمضان كريم — أعاده الله عليكم بالخير والبركات ✨🏮',
+        summerBanner: '☀️🌴 عروض الصيف المنعشة — تابع صلاحية المشروبات والمجمدات ❄️',
+        apiMenuBtn: 'الربط البرمجي (API)', apiModalTitle: 'واجهة الربط البرمجي (API)',
+        apiDesc: 'يمكنك ربط أي تطبيق خارجي (تطبيق كاشير، جرد، أو تطبيق هاتف آخر) لقراءة وإضافة وتحديث المنتجات مباشرة عبر قاعدة البيانات السحابية أو عبر أوامر JavaScript.',
         monthLabel: '📅 ينتهي في شهر:', thisMonth: 'هذا الشهر', nextMonth: 'الشهر القادم', monthClear: 'مسح الشهر ✕',
         appTitle: 'متتبع الصلاحية', appSubtitle: 'إدارة رفوف السوبر ماركت',
         searchPlaceholder: 'ابحث باسم الصنف أو الباركود...', cameraSearch: 'بحث بالكاميرا / QR Code',
@@ -868,15 +994,14 @@ const I18N = {
         loadEmbeddedBtn: 'تحميل البيانات المضمّنة في الملف',
         embeddedLoaded: (n) => `تم تحميل ${n} صنف من البيانات المضمّنة!`,
         embeddedEmpty: 'لا توجد بيانات مضمّنة في الملف.',
-        // السحابة
         cloudSection: 'المزامنة السحابية (قاعدة البيانات)',
         shopCodeLabel: 'كود المحل (أحرف إنجليزية وأرقام)',
         applyShop: 'تطبيق', copyLink: 'نسخ رابط المشاركة',
         cloudOnText: (shop) => `✅ متصل بقاعدة البيانات. كل من يفتح الرابط بنفس كود المحل (${shop}) يرى نفس البيانات ويتحدث مباشرة.`,
-        cloudOffText: '⚠️ قاعدة البيانات غير مفعّلة. التطبيق يحفظ على هذا الجهاز فقط. الصق إعدادات Firebase داخل الكود لتفعيلها.',
+        cloudOffText: '⚠️ قاعدة البيانات غير مفعّلة. التطبيق يحفظ على هذا الجهاز فقط.',
         linkCopied: 'تم نسخ الرابط! أرسله لمن تريد',
         shopChanged: 'جاري التبديل للمحل الجديد...',
-        cloudNotConfigured: 'فعّل Firebase أولاً (الصق الإعدادات في الكود)',
+        cloudNotConfigured: 'فعّل Firebase أولاً',
         syncOnline: '☁️ متصل ومتزامن', syncOffline: '📴 بلا اتصال (سيتزامن لاحقاً)',
         syncLocal: '💾 محلي فقط', syncError: '❌ خطأ بالمزامنة',
         writeError: 'تعذر الحفظ في السحابة. تحقق من قواعد Firestore والإنترنت.',
@@ -932,24 +1057,8 @@ const I18N = {
         productImage: 'صورة المنتج',
         noImage: 'لا توجد صورة',
         closeBtn: 'إغلاق',
-        // الحسابات
-        authSub: 'سجّل دخولك لمتابعة رفوف السوبر ماركت',
-        authLogin: 'تسجيل الدخول', authRegister: 'حساب جديد',
-        authName: 'الاسم الكامل', authPhone: 'رقم الهاتف', authPass: 'كلمة المرور', authPass2: 'تأكيد كلمة المرور',
-        authPhotoHint: 'صورتك الشخصية (اختياري)',
-        authLoginBtn: 'دخول', authRegisterBtn: 'إنشاء الحساب',
-        authFillAll: 'أدخل رقم الهاتف وكلمة المرور',
-        authBadLogin: 'رقم الهاتف أو كلمة المرور غير صحيحة',
-        authNetError: 'تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت وقواعد Firestore.',
-        authPhoneExists: 'رقم الهاتف هذا مسجّل مسبقاً، سجّل الدخول بدلاً من ذلك',
-        authNameShort: 'اكتب اسمك (حرفان على الأقل)',
-        authPhoneBad: 'رقم الهاتف غير صالح',
-        authPassShort: 'كلمة المرور يجب ألا تقل عن 6 أحرف',
-        authPassMismatch: 'كلمتا المرور غير متطابقتين',
         welcomeUser: (n) => `أهلاً ${n} 👋`,
         logoutBtn: 'تسجيل الخروج', logoutTitle: 'تسجيل الخروج؟', logoutMsg: 'هل تريد تسجيل الخروج من هذا الحساب؟',
-        loggedOutForced: 'هذا الحساب غير موجود في هذا المحل. تم تسجيل الخروج.',
-        // سجل التصريف
         historyBtn: 'سجل التصريف', historyTitle: 'سجل المنتجات المصرّفة',
         histTotalOps: 'عدد عمليات التصريف', histTotalQty: 'إجمالي الكمية المصرّفة',
         histAllUsers: 'كل الموظفين', histSearch: 'ابحث في السجل...',
@@ -962,7 +1071,6 @@ const I18N = {
         disposeTitle: 'تصريف الصنف', disposeQtyLabel: 'الكمية المراد تصريفها', disposeOf: 'من أصل',
         disposeConfirmBtn: 'تأكيد التصريف',
         disposeSuccess: (n) => `تم تصريف ${n} وحفظها في السجل`,
-        // سجل النشاط
         activityLog: 'سجل النشاط', lastEditBy: 'آخر تعديل:',
         logAdd: (q) => `أضاف الصنف (الكمية ${q})`,
         logQtyUp: (a, b) => `زاد الكمية من ${a} إلى ${b}`,
@@ -972,41 +1080,46 @@ const I18N = {
         logRestore: (q) => `أعاد ${q} من سجل التصريف`,
         field_name: 'الاسم', field_barcode: 'الباركود', field_category: 'القسم', field_expiryDate: 'تاريخ الانتهاء',
         field_alertDays: 'أيام التنبيه', field_entryDate: 'تاريخ الدخول', field_image: 'الصورة',
-        // الماسح
         scanHintAim: 'ثبّت الكاميرا على الباركود بحيث يكون واضحاً ومضاءً',
         scanVerifying: (a, b) => `جاري التحقق من القراءة... (${a}/${b})`,
         scanRejected: 'قراءة غير واضحة — تم تجاهلها. قرّب الكاميرا وثبّتها',
         scanOk: '✅ تمت القراءة بنجاح',
         barcodeBad: '⚠️ الرقم لا يطابق فحص الخانة الأخيرة — قد يكون خاطئاً، راجعه.',
-        // السعر والحذف
         priceLabel: 'السعر (اختياري)', priceShort: 'السعر', price: 'السعر:', totalValue: 'القيمة', field_price: 'السعر',
         histTotalValue: 'قيمة المصرّف',
         deleteBtn: 'حذف', deleteDone: 'تم حذف المنتج نهائياً', codeTitleDelete: '🔒 أدخل الرمز لحذف المنتج',
         pinTitleDefault: 'أدخل الرمز للمتابعة', codeWrong: 'الرمز غير صحيح', codeEnter: 'دخول',
-        // الدخول بالإيميل
         authSub: 'الدخول للموظفين المصرّح لهم فقط', authSignInTitle: 'تسجيل الدخول', authEmail: 'البريد الإلكتروني',
+        authPass: 'كلمة المرور', authLoginBtn: 'دخول',
         authFillAll: 'أدخل البريد الإلكتروني وكلمة المرور', authBadLogin: 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
         authEmailBad: 'البريد الإلكتروني غير صالح', authTooMany: 'محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة',
-        authDisabled: 'هذا الحساب موقوف', authProviderOff: 'تسجيل الدخول بالإيميل غير مفعّل في Firebase (فعّل Email/Password)',
+        authDisabled: 'هذا الحساب موقوف', authProviderOff: 'تسجيل الدخول بالإيميل غير مفعّل في Firebase',
         authNotAllowed: 'هذا الحساب غير مصرّح له بدخول هذا المحل. تواصل مع المدير.',
         authFirebaseMissing: 'تعذر تحميل Firebase. تأكد من الإنترنت وإعدادات Firebase.',
         authChecking: 'جاري التحقق من الحساب...', authForgot: 'نسيت كلمة المرور؟',
         authResetSent: 'إذا كان البريد مسجلاً، تم إرسال رابط إعادة التعيين إليه',
         authNetError: 'تعذر الاتصال. تحقق من الإنترنت وقواعد Firestore.',
         loggedOutForced: 'انتهت صلاحية دخولك لهذا المحل. تم تسجيل الخروج.',
-        // إدارة الحسابات
         usersMenu: 'إدارة الحسابات', usersTitle: 'إدارة حسابات الموظفين', usersAddTitle: 'إضافة موظف جديد',
         usersName: 'اسم الموظف', usersPass: 'كلمة مرور مبدئية', usersGen: 'توليد', usersCreateBtn: 'إنشاء الحساب',
         usersCredTitle: 'بيانات الدخول (أرسلها للموظف)', usersCopyCred: 'نسخ البيانات', usersAppLink: 'رابط التطبيق',
         usersAdminRole: 'مدير', usersStaffRole: 'موظف', usersCreated: 'تم إنشاء الحساب بنجاح',
         usersRemoveTitle: 'إزالة الموظف؟', usersRemoveMsg: (n) => `سيفقد "${n}" القدرة على دخول التطبيق فوراً.`,
         usersRemoved: 'تمت إزالة صلاحية الموظف', usersReset: 'إرسال رابط تغيير كلمة المرور', usersResetSent: 'تم إرسال رابط تغيير كلمة المرور',
-        usersExistsNote: 'هذا البريد مسجّل مسبقاً — تم منحه الصلاحية من جديد، وكلمة مروره السابقة لم تتغير (استخدم زر تغيير كلمة المرور إن لزم).',
-        usersEmailExists: 'هذا البريد مسجّل مسبقاً', usersPermission: 'ليست لديك صلاحية لهذه العملية (راجع قواعد Firestore)',
-        usersEmpty: 'لا يوجد موظفون بعد', photoUpdated: 'تم تحديث صورتك'
+        usersExistsNote: 'هذا البريد مسجّل مسبقاً — تم منحه الصلاحية من جديد.',
+        usersEmailExists: 'هذا البريد مسجّل مسبقاً', usersPermission: 'ليست لديك صلاحية لهذه العملية',
+        usersEmpty: 'لا يوجد موظفون بعد', photoUpdated: 'تم تحديث صورتك',
+        authNameShort: 'اكتب اسمك (حرفان على الأقل)', authPassShort: 'كلمة المرور يجب ألا تقل عن 6 أحرف'
     },
     en: {
         menuBackup: 'Backup', menuLang: 'Language', menuTheme: 'Dark / Light mode',
+        seasonTitle: 'Seasonal Theme', seasonAuto: '✨ Auto (By Month)', seasonDefault: '🏪 Default',
+        seasonDecember: '🎄 December & Christmas', seasonRamadan: '🌙 Ramadan Vibes', seasonSummer: '☀️ Summer & Deals',
+        decemberBanner: '🎄✨ Happy Holidays & Merry Christmas! ❄️🎁',
+        ramadanBanner: '🌙✨ Ramadan Kareem — Wishing you peace and blessings ✨🏮',
+        summerBanner: '☀️🌴 Summer Vibes — Keep an eye on drinks & frozen items ❄️',
+        apiMenuBtn: 'Developer API', apiModalTitle: 'External App Integration (API)',
+        apiDesc: 'Connect any external app (POS, inventory, or mobile app) to read, add, and update products directly via Firestore REST API or JavaScript SDK.',
         monthLabel: '📅 Expiring in month:', thisMonth: 'This month', nextMonth: 'Next month', monthClear: 'Clear month ✕',
         appTitle: 'Expiry Tracker', appSubtitle: 'Supermarket Shelf Management',
         searchPlaceholder: 'Search by name or barcode...', cameraSearch: 'Camera / QR Search',
@@ -1043,15 +1156,14 @@ const I18N = {
         loadEmbeddedBtn: 'Load Embedded Data from File',
         embeddedLoaded: (n) => `Loaded ${n} items from embedded data!`,
         embeddedEmpty: 'No embedded data in file.',
-        // Cloud
         cloudSection: 'Cloud Sync (Database)',
         shopCodeLabel: 'Shop code (English letters & numbers)',
         applyShop: 'Apply', copyLink: 'Copy share link',
         cloudOnText: (shop) => `✅ Connected to the database. Anyone opening the link with the same shop code (${shop}) sees the same data live.`,
-        cloudOffText: '⚠️ Database not enabled. Data is saved on this device only. Paste your Firebase config in the code to enable it.',
+        cloudOffText: '⚠️ Database not enabled. Data is saved on this device only.',
         linkCopied: 'Link copied! Send it to anyone',
         shopChanged: 'Switching to the new shop...',
-        cloudNotConfigured: 'Enable Firebase first (paste config in the code)',
+        cloudNotConfigured: 'Enable Firebase first',
         syncOnline: '☁️ Online & synced', syncOffline: '📴 Offline (will sync later)',
         syncLocal: '💾 Local only', syncError: '❌ Sync error',
         writeError: 'Could not save to the cloud. Check Firestore rules and internet.',
@@ -1107,24 +1219,8 @@ const I18N = {
         productImage: 'Product Image',
         noImage: 'No image',
         closeBtn: 'Close',
-        // Accounts
-        authSub: 'Sign in to manage supermarket shelves',
-        authLogin: 'Log in', authRegister: 'New account',
-        authName: 'Full name', authPhone: 'Phone number', authPass: 'Password', authPass2: 'Confirm password',
-        authPhotoHint: 'Profile photo (optional)',
-        authLoginBtn: 'Log in', authRegisterBtn: 'Create account',
-        authFillAll: 'Enter phone number and password',
-        authBadLogin: 'Wrong phone number or password',
-        authNetError: 'Could not reach the database. Check internet and Firestore rules.',
-        authPhoneExists: 'This phone number is already registered, please log in',
-        authNameShort: 'Enter your name (2+ characters)',
-        authPhoneBad: 'Invalid phone number',
-        authPassShort: 'Password must be at least 6 characters',
-        authPassMismatch: 'Passwords do not match',
         welcomeUser: (n) => `Welcome ${n} 👋`,
         logoutBtn: 'Log out', logoutTitle: 'Log out?', logoutMsg: 'Do you want to log out of this account?',
-        loggedOutForced: 'This account does not exist in this shop. Logged out.',
-        // Disposal history
         historyBtn: 'Disposal History', historyTitle: 'Disposed Products History',
         histTotalOps: 'Disposal operations', histTotalQty: 'Total quantity disposed',
         histAllUsers: 'All staff', histSearch: 'Search history...',
@@ -1137,7 +1233,6 @@ const I18N = {
         disposeTitle: 'Dispose item', disposeQtyLabel: 'Quantity to dispose', disposeOf: 'out of',
         disposeConfirmBtn: 'Confirm disposal',
         disposeSuccess: (n) => `Disposed ${n} and saved to history`,
-        // Activity log
         activityLog: 'Activity log', lastEditBy: 'Last edit:',
         logAdd: (q) => `Added the item (qty ${q})`,
         logQtyUp: (a, b) => `Increased quantity from ${a} to ${b}`,
@@ -1147,19 +1242,17 @@ const I18N = {
         logRestore: (q) => `Restored ${q} from disposal history`,
         field_name: 'name', field_barcode: 'barcode', field_category: 'category', field_expiryDate: 'expiry date',
         field_alertDays: 'alert days', field_entryDate: 'entry date', field_image: 'image',
-        // Scanner
         scanHintAim: 'Hold the camera steady so the barcode is clear and well lit',
         scanVerifying: (a, b) => `Verifying read... (${a}/${b})`,
         scanRejected: 'Unclear read — ignored. Move closer and hold steady',
         scanOk: '✅ Read successfully',
         barcodeBad: '⚠️ Number fails the check-digit test — it may be wrong, please review.',
-        // Price & delete
         priceLabel: 'Price (optional)', priceShort: 'Price', price: 'Price:', totalValue: 'Value', field_price: 'price',
         histTotalValue: 'Disposed value',
         deleteBtn: 'Delete', deleteDone: 'Product permanently deleted', codeTitleDelete: '🔒 Enter the code to delete the product',
         pinTitleDefault: 'Enter the code to continue', codeWrong: 'Wrong code', codeEnter: 'Enter',
-        // Email login
         authSub: 'Authorized staff only', authSignInTitle: 'Log in', authEmail: 'Email',
+        authPass: 'Password', authLoginBtn: 'Log in',
         authFillAll: 'Enter email and password', authBadLogin: 'Wrong email or password',
         authEmailBad: 'Invalid email address', authTooMany: 'Too many attempts, wait a moment and try again',
         authDisabled: 'This account is disabled', authProviderOff: 'Email/Password sign-in is not enabled in Firebase',
@@ -1169,22 +1262,23 @@ const I18N = {
         authResetSent: 'If the email is registered, a reset link has been sent',
         authNetError: 'Could not connect. Check internet and Firestore rules.',
         loggedOutForced: 'Your access to this shop ended. Logged out.',
-        // Accounts admin
         usersMenu: 'Manage accounts', usersTitle: 'Staff accounts', usersAddTitle: 'Add new staff member',
         usersName: 'Staff name', usersPass: 'Initial password', usersGen: 'Generate', usersCreateBtn: 'Create account',
         usersCredTitle: 'Login details (send to the employee)', usersCopyCred: 'Copy details', usersAppLink: 'App link',
         usersAdminRole: 'Admin', usersStaffRole: 'Staff', usersCreated: 'Account created successfully',
         usersRemoveTitle: 'Remove staff member?', usersRemoveMsg: (n) => `"${n}" will lose access to the app immediately.`,
         usersRemoved: 'Staff access removed', usersReset: 'Send password reset link', usersResetSent: 'Password reset link sent',
-        usersExistsNote: 'This email already exists — access was granted again, its previous password is unchanged (use the reset button if needed).',
-        usersEmailExists: 'This email is already registered', usersPermission: 'You do not have permission for this (check Firestore rules)',
-        usersEmpty: 'No staff yet', photoUpdated: 'Photo updated'
+        usersExistsNote: 'This email already exists — access was granted again.',
+        usersEmailExists: 'This email is already registered', usersPermission: 'You do not have permission for this',
+        usersEmpty: 'No staff yet', photoUpdated: 'Photo updated',
+        authNameShort: 'Enter your name (2+ characters)', authPassShort: 'Password must be at least 6 characters'
     }
 };
 
 const STORAGE_KEYS = {
     BATCHES: 'sm_expiry_batches_v1', CATALOG: 'sm_product_catalog_v1',
     INIT: 'sm_initialized_v1', LANG: 'sm_lang', THEME: 'sm_theme',
+    SEASON: 'sm_season_theme',
     FILTERS: 'sm_filters', FORM_DRAFT: 'sm_form_draft', SHOP: 'sm_shop_id',
     USERS: 'sm_users_v1', HISTORY: 'sm_history_v1', SESSION: 'sm_session_user'
 };
@@ -1196,7 +1290,7 @@ let currentStatusFilter = 'all', currentCategoryFilter = 'all', currentMonthFilt
 let currentPage = 1;
 let currentCompressedImage = '';
 let html5QrcodeScanner = null, scannerMode = 'form';
-let currentLang = 'ar', currentTheme = 'light';
+let currentLang = 'ar', currentTheme = 'light', currentSeason = 'auto';
 let confirmCallback = null, toastTimeout;
 
 // ===== حالة السحابة =====
@@ -1210,12 +1304,9 @@ let auth = null, unsubs = [], pendingAuthError = '', loginFlag = false, authHand
 let lastCredText = '', usersListIds = [];
 
 // ===== المستخدمون وسجل التصريف =====
-let usersMap = {};        // id -> {id,name,phone,photo}  (للعرض فقط)
-let localUsers = {};      // الوضع المحلي (يتضمن بيانات الاعتماد المشفّرة)
+let usersMap = {};
 let histRecs = [];
 let currentUser = null;
-let regPhoto = '';
-let authMode = 'login';
 let historyShown = 50;
 let disposeTargetId = null;
 const HISTORY_PAGE = 50;
@@ -1234,12 +1325,204 @@ window.onload = function() {
     if (cloudEnabled) readLegacyLocal();
     applyLanguage();
     applyTheme();
+    applySeasonTheme();
     restoreFilters();
     lucide.createIcons();
     renderBatches();
     bindFormDraft();
     initAuth();
 };
+
+// ==========================================
+// 🎄🌙☀️ ثيمات المواسم (Seasonal Themes)
+// ==========================================
+function detectEffectiveSeason() {
+    if (currentSeason !== 'auto') return currentSeason;
+    const month = new Date().getMonth() + 1; // 1..12
+    if (month === 12) return 'december';
+    if (month >= 6 && month <= 8) return 'summer';
+    return 'default';
+}
+
+function setSeasonTheme(val) {
+    currentSeason = val || 'auto';
+    localStorage.setItem(STORAGE_KEYS.SEASON, currentSeason);
+    applySeasonTheme();
+}
+
+function applySeasonTheme() {
+    const sel = document.getElementById('seasonSelect');
+    if (sel) sel.value = currentSeason;
+
+    const effective = detectEffectiveSeason();
+    document.body.classList.remove('season-december', 'season-ramadan', 'season-summer');
+
+    const snowEl = document.getElementById('snowContainer');
+    const bannerEl = document.getElementById('seasonBanner');
+    const iconEl = document.getElementById('seasonIcon');
+
+    snowEl.classList.add('hidden');
+    snowEl.innerHTML = '';
+    bannerEl.classList.add('hidden');
+    iconEl.classList.add('hidden');
+
+    if (effective === 'december') {
+        document.body.classList.add('season-december');
+        iconEl.textContent = '🎄';
+        iconEl.classList.remove('hidden');
+        bannerEl.textContent = t('decemberBanner');
+        bannerEl.classList.remove('hidden');
+        renderSnowflakes();
+    } else if (effective === 'ramadan') {
+        document.body.classList.add('season-ramadan');
+        iconEl.textContent = '🌙';
+        iconEl.classList.remove('hidden');
+        bannerEl.textContent = t('ramadanBanner');
+        bannerEl.classList.remove('hidden');
+    } else if (effective === 'summer') {
+        document.body.classList.add('season-summer');
+        iconEl.textContent = '☀️';
+        iconEl.classList.remove('hidden');
+        bannerEl.textContent = t('summerBanner');
+        bannerEl.classList.remove('hidden');
+    }
+}
+
+function renderSnowflakes() {
+    const snowEl = document.getElementById('snowContainer');
+    snowEl.classList.remove('hidden');
+    const flakes = ['❄️', '❅', '❆', '🎄', '✨'];
+    let html = '';
+    for (let i = 0; i < 18; i++) {
+        const left = Math.random() * 100;
+        const duration = 6 + Math.random() * 8;
+        const delay = Math.random() * 6;
+        const size = 12 + Math.random() * 12;
+        const symbol = flakes[i % flakes.length];
+        html += `<span class="snowflake" style="left:${left}%; animation-duration:${duration}s; animation-delay:-${delay}s; font-size:${size}px;">${symbol}</span>`;
+    }
+    snowEl.innerHTML = html;
+}
+
+// ==========================================
+// 🔌 API للربط مع التطبيقات الخارجية
+// ==========================================
+window.ExpiryTrackerAPI = {
+    version: '1.0',
+    getShopId: () => shopId,
+    // جلب جميع المنتجات مع حالتها
+    getProducts: () => batches.map(b => ({ ...b, status: getBatchStatus(b) })),
+    // البحث بالباركود أو الاسم
+    search: (query) => {
+        const q = String(query || '').trim().toLowerCase();
+        return batches.filter(b =>
+            (b.barcode && b.barcode.toLowerCase().includes(q)) ||
+            (b.name && b.name.toLowerCase().includes(q))
+        ).map(b => ({ ...b, status: getBatchStatus(b) }));
+    },
+    // إضافة منتج جديد برمجياً من تطبيق آخر
+    addProduct: async (data) => {
+        if (!data || !data.name || !data.expiryDate) {
+            throw new Error('name and expiryDate are required');
+        }
+        const barcode = String(data.barcode || '').trim();
+        const catInfo = barcode && catalog[barcode] ? catalog[barcode] : {};
+        const newBatch = {
+            id: 'batch-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+            barcode,
+            name: String(data.name || catInfo.name || '').trim(),
+            category: data.category || catInfo.category || 'other',
+            expiryDate: String(data.expiryDate),
+            qty: parseInt(data.qty) || 1,
+            alertDays: parseInt(data.alertDays) || catInfo.alertDays || 7,
+            entryDate: data.entryDate || todayStr(),
+            price: data.price != null ? parseFloat(data.price) : (catInfo.price ?? null),
+            image: data.image || catInfo.image || '',
+            createdBy: currentUser ? actor() : { id: 'external-api', name: 'External API' },
+            createdAt: nowIso(),
+            log: [{ a: 'add', u: 'external-api', n: 'External API', t: nowIso(), qty: parseInt(data.qty) || 1 }]
+        };
+        batches.unshift(newBatch);
+        if (barcode) {
+            catalog[barcode] = { name: newBatch.name, category: newBatch.category, image: newBatch.image, alertDays: newBatch.alertDays, price: newBatch.price };
+            cloudSetCatalog(barcode, catalog[barcode]);
+        }
+        cloudSetBatch(newBatch);
+        saveData();
+        renderBatches();
+        return newBatch;
+    },
+    // تحديث الكمية (مثلاً عند البيع من الكاشير)
+    updateQuantity: async (barcodeOrId, delta) => {
+        const item = batches.find(b => b.id === barcodeOrId || b.barcode === barcodeOrId);
+        if (!item) throw new Error('Product not found');
+        updateBatchQty(item.id, Number(delta));
+        return item;
+    }
+};
+
+// استقبال الأوامر من تطبيق خارجي عبر postMessage (في حال التضمين داخل WebView أو iframe)
+window.addEventListener('message', async (event) => {
+    const msg = event.data;
+    if (!msg || msg.source !== 'ExpiryTrackerClient') return;
+    try {
+        let result = null;
+        if (msg.action === 'GET_PRODUCTS') result = window.ExpiryTrackerAPI.getProducts();
+        else if (msg.action === 'SEARCH') result = window.ExpiryTrackerAPI.search(msg.payload);
+        else if (msg.action === 'ADD_PRODUCT') result = await window.ExpiryTrackerAPI.addProduct(msg.payload);
+        else if (msg.action === 'UPDATE_QTY') result = await window.ExpiryTrackerAPI.updateQuantity(msg.payload.id, msg.payload.delta);
+        if (event.source) {
+            event.source.postMessage({ source: 'ExpiryTrackerHost', requestId: msg.requestId, ok: true, data: result }, '*');
+        }
+    } catch (err) {
+        if (event.source) {
+            event.source.postMessage({ source: 'ExpiryTrackerHost', requestId: msg.requestId, ok: false, error: err.message }, '*');
+        }
+    }
+});
+
+function openApiModal() {
+    const projectId = FIREBASE_CONFIG.projectId;
+    const restUrl = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/shops/${shopId}/batches`;
+    document.getElementById('apiRestUrl').textContent = `GET ${restUrl}`;
+    document.getElementById('apiPostSample').textContent = `POST ${restUrl}
+Content-Type: application/json
+
+{
+  "fields": {
+    "name": { "stringValue": "حليب طازج 1 لتر" },
+    "barcode": { "stringValue": "6281007001234" },
+    "expiryDate": { "stringValue": "2026-12-25" },
+    "entryDate": { "stringValue": "${todayStr()}" },
+    "qty": { "integerValue": "10" },
+    "category": { "stringValue": "dairy" },
+    "alertDays": { "integerValue": "5" },
+    "createdAt": { "stringValue": "${nowIso()}" }
+  }
+}`;
+    document.getElementById('apiJsSample').textContent = `// إضافة منتج مباشرة من تطبيقك:
+await window.ExpiryTrackerAPI.addProduct({
+  name: "شوكولاتة العيد",
+  barcode: "5449000000996",
+  expiryDate: "2026-12-30",
+  qty: 24,
+  category: "sweets"
+});
+
+// جلب كل المنتجات:
+const list = window.ExpiryTrackerAPI.getProducts();`;
+    document.getElementById('apiModal').classList.remove('hidden');
+    lucide.createIcons();
+}
+
+function closeApiModal() {
+    document.getElementById('apiModal').classList.add('hidden');
+}
+
+function copyApiText(elId) {
+    const text = document.getElementById(elId).textContent;
+    copyToClipboard(text).then(() => showToast(t('copiedToClipboard'), 'success'));
+}
 
 // ==========================================
 // القائمة الجانبية
@@ -1295,7 +1578,6 @@ function initFirebase() {
     } catch (e) { console.error(e); return false; }
 }
 
-// تبدأ الاستماع للبيانات فقط بعد تسجيل دخول مصرّح به
 function startListeners() {
     stopListeners();
     const base = shopRef();
@@ -1446,6 +1728,7 @@ function refreshCloudStatusText() {
 function loadPreferences() {
     currentLang = localStorage.getItem(STORAGE_KEYS.LANG) || 'ar';
     currentTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'light';
+    currentSeason = localStorage.getItem(STORAGE_KEYS.SEASON) || 'auto';
 }
 
 function applyLanguage() {
@@ -1468,6 +1751,7 @@ function applyLanguage() {
     document.title = currentLang === 'ar' ? 'متتبع صلاحية المنتجات' : 'Expiry Tracker';
     updateSyncBadge();
     refreshCloudStatusText();
+    applySeasonTheme();
     renderBatches();
     renderUserBar(); renderHistoryCount();
     if (!document.getElementById('historyModal').classList.contains('hidden')) renderHistory();
@@ -1560,9 +1844,6 @@ function todayStr() {
     return d.toISOString().split('T')[0];
 }
 
-// ==========================================
-// تحميل/حفظ محلي (يُستخدم عند عدم تفعيل السحابة)
-// ==========================================
 function loadEmbeddedData() {
     if (!EMBEDDED_DATA || !Array.isArray(EMBEDDED_DATA.batches) || EMBEDDED_DATA.batches.length === 0) {
         showToast(t('embeddedEmpty'), 'warning'); return;
@@ -1582,7 +1863,6 @@ function loadEmbeddedData() {
     );
 }
 
-// في وضع السحابة لا نحتاج حفظ محلي (Firestore يحتفظ بنسخة للعمل بلا إنترنت)
 function saveData() {
     if (cloudEnabled) return;
     try {
@@ -1645,10 +1925,10 @@ function groupByEntryDate(items) {
         if (!groups[key]) groups[key] = [];
         groups[key].push(item);
     });
+    // الأحدث إدخالاً في الأعلى دائماً
     return Object.entries(groups).sort((a, b) => b[0].localeCompare(a[0]));
 }
 
-// عند اختيار شهر: نجمّع حسب تاريخ الانتهاء (الأقرب أولاً)
 function groupByExpiryDate(items) {
     const groups = {};
     items.forEach(item => {
@@ -1659,9 +1939,6 @@ function groupByExpiryDate(items) {
     return Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0]));
 }
 
-// ==========================================
-// فلتر الشهر
-// ==========================================
 function monthOffset(n) {
     const d = new Date();
     d.setDate(1);
@@ -1699,6 +1976,20 @@ function setMonthFilter(value, rerender = true) {
     if (rerender) renderBatches();
 }
 
+// ==========================================
+// عرض المنتجات: الأحدث إدخالاً يظهر أولاً دائماً
+// ==========================================
+function getCreatedTimestamp(b) {
+    if (b.createdAt) {
+        const parsed = Date.parse(b.createdAt);
+        if (!isNaN(parsed)) return parsed;
+    }
+    const m = String(b.id || '').match(/batch-(\d+)/);
+    if (m) return parseInt(m[1], 10);
+    if (b.entryDate) return Date.parse(b.entryDate) || 0;
+    return 0;
+}
+
 function renderBatches() {
     const listEl = document.getElementById('batchesList');
     const emptyEl = document.getElementById('emptyState');
@@ -1711,8 +2002,13 @@ function renderBatches() {
     const enriched = batches.map(b => {
         const status = getBatchStatus(b);
         counts[status.key]++;
-        return { ...b, status };
-    }).sort((a, b) => a.status.days - b.status.days);
+        return { ...b, status, _ts: getCreatedTimestamp(b) };
+    }).sort((a, b) => {
+        // الترتيب الأساسي: آخر صنف تم إدخاله يظهر أولاً دائماً
+        const dateCmp = String(b.entryDate || '').localeCompare(String(a.entryDate || ''));
+        if (dateCmp !== 0) return dateCmp;
+        return b._ts - a._ts;
+    });
 
     document.getElementById('count-expired').textContent = counts.expired;
     document.getElementById('count-danger').textContent = counts.danger;
@@ -1756,6 +2052,8 @@ function renderBatches() {
 
     let html = '';
     groups.forEach(([entryDate, items]) => {
+        // ضمان بقاء أحدث عنصر في أعلى كل مجموعة أيضاً
+        items.sort((a, b) => b._ts - a._ts);
         const dateLabel = formatEntryDate(entryDate);
         const relativeLabel = currentMonthFilter ? '' : getRelativeDateLabel(entryDate);
         const badgeLabel = relativeLabel ? `${relativeLabel} · ${dateLabel}` : dateLabel;
@@ -1870,9 +2168,6 @@ function escapeHtml(str) {
     return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-// ==========================================
-// نافذة تفاصيل المنتج
-// ==========================================
 function openProductDetail(batchId) {
     const item = batches.find(b => b.id === batchId);
     if (!item) return;
@@ -2066,7 +2361,7 @@ function clearSearch() {
 }
 
 // ==========================================
-// الماسح: فحص الخانة الأخيرة + اشتراط تكرار القراءة + رفض القراءات غير الواضحة
+// الماسح الضوئي
 // ==========================================
 let scanState = { code: '', count: 0, lastTs: 0, done: false };
 
@@ -2089,7 +2384,6 @@ function upcEtoA(e) {
     return body + chk;
 }
 
-// يعيد true إذا كان الرقم (للإدخال اليدوي) شكله باركود قياسي لكن خانته الأخيرة خاطئة
 function gtinInvalid(code) {
     if (!/^\d+$/.test(code)) return false;
     if (code.length === 8) return !(gtinCheckOk(code) || gtinCheckOk(upcEtoA(code)));
@@ -2117,7 +2411,7 @@ function evaluateScan(text, fmt) {
     if (/QR|DATA_MATRIX|AZTEC/.test(f)) return { ok: true, need: 2 };
     if (code.length < 4) return { ok: false };
     if (f.includes('CODE_128')) return { ok: true, need: 3 };
-    return { ok: true, need: 4 };   // CODE_39 / ITF / CODABAR ... بلا فحص رقمي: نطلب تكراراً أكثر
+    return { ok: true, need: 4 };
 }
 
 function setScanStatus(msg, cls) {
@@ -2202,7 +2496,6 @@ function startScanner(mode) {
 
     try {
         launch(true).catch(() => {
-            // إعادة المحاولة بإعدادات كاميرا أبسط إن لم يدعم الجهاز الدقة العالية
             try { if (html5QrcodeScanner) html5QrcodeScanner.clear(); } catch (e) {}
             html5QrcodeScanner = null;
             if (modal.classList.contains('hidden')) return;
@@ -2368,7 +2661,8 @@ function saveBatch(e) {
     } else {
         const newBatch = { id: 'batch-' + Date.now() + '-' + Math.floor(Math.random() * 1000), barcode, name, category, expiryDate, qty, alertDays, entryDate, price, image: currentCompressedImage, createdBy: actor(), createdAt: nowIso(), log: [] };
         pushLog(newBatch, 'add', { qty });
-        batches.push(newBatch);
+        batches.unshift(newBatch); // يضاف في البداية ليظهر أولاً دائماً
+        currentPage = 1;
         if (barcode) {
             catalog[barcode] = { name, category, image: currentCompressedImage, alertDays, price };
             cloudSetCatalog(barcode, catalog[barcode]);
@@ -2379,9 +2673,6 @@ function saveBatch(e) {
     }
 }
 
-// ==========================================
-// الكمية والتصريف + سجل النشاط (من عدّل ومتى)
-// ==========================================
 function nowIso() { return new Date().toISOString(); }
 function actor() { return { id: currentUser.id, name: currentUser.name }; }
 function requireUser() { if (currentUser) return true; updateAuthVisibility(); return false; }
@@ -2406,7 +2697,6 @@ function formatDateTime(iso) {
     } catch (e) { return iso; }
 }
 
-// تسجيل عملية على الدفعة (مع دمج تعديلات الكمية المتتالية من نفس الشخص خلال دقيقة)
 function pushLog(b, action, extra) {
     const me = actor(); const ts = nowIso();
     b.log = Array.isArray(b.log) ? b.log : [];
@@ -2466,7 +2756,6 @@ function updateBatchQty(id, delta) {
     saveData(); renderBatches();
 }
 
-// ---------- حذف المنتج (يتطلب الكود) ----------
 function requestDeleteBatch(id) {
     if (!requireUser()) return;
     const item = batches.find(b => b.id === id);
@@ -2479,7 +2768,6 @@ function requestDeleteBatch(id) {
     });
 }
 
-// ---------- التصريف ----------
 function disposeBatch(id) {
     if (!requireUser()) return;
     const item = batches.find(b => b.id === id);
@@ -2534,7 +2822,6 @@ function confirmDispose() {
     showToast(t('disposeSuccess', n), 'success');
 }
 
-// ---------- سجل التصريف ----------
 function saveHistoryLocal() {
     if (cloudEnabled) return;
     try { localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(histRecs)); } catch (e) { showToast(t('storageError'), 'error'); }
@@ -2708,7 +2995,7 @@ function restoreFromHistory(hid) {
                 createdAt: rec.createdAt || nowIso(), log: Array.isArray(rec.log) ? rec.log.slice() : []
             };
             pushLog(nb, 'restore', { qty: rec.qty });
-            batches.push(nb);
+            batches.unshift(nb);
             cloudSetBatch(nb);
         }
         histRecs = histRecs.filter(h => h.id !== hid);
@@ -2735,7 +3022,7 @@ function prepareHistoryExport() {
 }
 
 // ==========================================
-// الحسابات (تسجيل / دخول)
+// الحسابات والمصادقة
 // ==========================================
 function normEmail(x) { return String(x || '').trim().toLowerCase(); }
 const ADMIN_EMAILS_LC = ADMIN_EMAILS.map(normEmail);
@@ -2776,7 +3063,6 @@ function onUsersSnapshot(snap) {
     if (!document.getElementById('usersModal').classList.contains('hidden')) renderUsersModal();
 }
 
-// ---------- حالة الدخول ----------
 function initAuth() {
     let msg = '';
     try { msg = sessionStorage.getItem('sm_logout_msg') || ''; sessionStorage.removeItem('sm_logout_msg'); } catch (e) {}
@@ -2842,7 +3128,6 @@ async function handleAuthState(fbUser) {
             prof = { id: email, email, name: v.name || fallbackName, photo: v.photo || '', role: v.role || (isAdminEmail(email) ? 'admin' : 'staff') };
             denied = false;
         } else if (isAdminEmail(email)) {
-            // أول دخول للمدير: ننشئ ملفه الشخصي
             prof = { id: email, email, name: fallbackName, photo: '', role: 'admin' };
             await ref.set(clean({ ...prof, createdAt: nowIso() }));
             denied = false;
@@ -2852,7 +3137,6 @@ async function handleAuthState(fbUser) {
     } catch (e) {
         console.error(e);
         if (token !== authHandling) return;
-        // تعذر التحقق (انقطاع إنترنت): نكمل مؤقتاً، وأي رفض لاحق من القواعد يخرجه تلقائياً
         prof = { id: email, email, name: fallbackName, photo: '', role: isAdminEmail(email) ? 'admin' : 'staff' };
         denied = false;
     }
@@ -2930,12 +3214,11 @@ async function doLogout(forced) {
     loggingOut = true;
     stopListeners();
     currentUser = null;
-    ['productDetailModal', 'addModal', 'backupModal', 'aiModal', 'historyModal', 'disposeModal', 'imageViewer', 'pinModal', 'drawerOverlay', 'usersModal'].forEach(id => {
+    ['productDetailModal', 'addModal', 'backupModal', 'aiModal', 'historyModal', 'disposeModal', 'imageViewer', 'pinModal', 'drawerOverlay', 'usersModal', 'apiModal'].forEach(id => {
         const el = document.getElementById(id); if (el) el.classList.add('hidden');
     });
     try { sessionStorage.setItem('sm_logout_msg', forced ? 'forced' : ''); } catch (e) {}
     try { if (auth) await auth.signOut(); } catch (e) {}
-    // مسح نسخة البيانات المخزّنة على الجهاز حتى لا تبقى بعد الخروج
     try { if (db) { await db.terminate(); await db.clearPersistence(); } } catch (e) {}
     location.reload();
 }
@@ -2979,9 +3262,7 @@ function changeMyPhoto(event) {
     reader.readAsDataURL(file);
 }
 
-// ---------- لوحة المدير: إنشاء وإدارة حسابات الموظفين ----------
 function secondaryAuth() {
-    // نسخة ثانية من التطبيق لإنشاء الحساب بدون إخراج المدير من جلسته
     let app = firebase.apps.find(a => a.name === 'secondary');
     if (!app) app = firebase.initializeApp(FIREBASE_CONFIG, 'secondary');
     return app.auth();
@@ -3141,9 +3422,6 @@ function triggerAlertCheck(manualClick = false) {
     }
 }
 
-// ==========================================
-// 🔒 حماية نافذة النسخ الاحتياطي برمز
-// ==========================================
 const CODE_HASH = '922f331e31b9906aa30534457003b1942e311401804ccff5c2437a188d33755d';
 let backupUnlocked = false;
 let pinCallback = null;
@@ -3164,7 +3442,6 @@ function showBackupModal() {
     lucide.createIcons();
 }
 
-// يفتح نافذة إدخال الكود، وينفّذ الإجراء فقط إذا كان الكود صحيحاً
 function requestCode(title, cb) {
     pinCallback = cb;
     const input = document.getElementById('pinInput');
@@ -3219,9 +3496,6 @@ function prepareExportData() {
     });
 }
 
-// ==========================================
-// تصدير Excel مع الصور
-// ==========================================
 function exportExcelWithImages() {
     try {
         if (batches.length === 0) { showToast(currentLang === 'ar' ? 'لا توجد بيانات للتصدير' : 'No data to export', 'warning'); return; }
@@ -3510,185 +3784,110 @@ function exportGoogleSheets() {
             const blob = new Blob([tsv], { type: 'text/tab-separated-values;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            const dateTag = new Date().toISOString().split('T')[0];
-            a.href = url; a.download = `supermarket-expiry-${dateTag}.tsv`;
+            a.href = url; a.download = 'google-sheets-import.tsv';
             document.body.appendChild(a); a.click(); a.remove();
             URL.revokeObjectURL(url);
-            showToast(currentLang === 'ar' ? 'تم تنزيل ملف TSV لـ Google Sheets' : 'TSV file downloaded for Google Sheets', 'success');
+            window.open('https://sheets.new', '_blank');
+            showToast(currentLang === 'ar' ? 'تم تحميل ملف TSV وفتح Google Sheets!' : 'Downloaded TSV & opened Google Sheets!', 'success');
+            closeBackupModal();
         });
-    } catch (err) { console.error(err); showToast('Google Sheets export error', 'error'); }
+    } catch (err) { console.error(err); showToast('Export error', 'error'); }
+}
+
+function copyToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    const textarea = document.createElement('textarea');
+    textarea.value = text; textarea.style.position = 'fixed'; textarea.style.opacity = '0';
+    document.body.appendChild(textarea); textarea.select();
+    try { document.execCommand('copy'); document.body.removeChild(textarea); return Promise.resolve(); }
+    catch (err) { document.body.removeChild(textarea); return Promise.reject(err); }
 }
 
 function importData(event) {
     const file = event.target.files[0];
     if (!file) return;
-    const ext = file.name.split('.').pop().toLowerCase();
+    const fileName = file.name.toLowerCase();
     const reader = new FileReader();
-    if (ext === 'json') {
-        reader.onload = function(e) {
-            try {
-                const imported = JSON.parse(e.target.result);
-                if (Array.isArray(imported.batches)) {
-                    const nb = imported.batches;
-                    if (Array.isArray(imported.history)) mergeHistory(imported.history);
-                    const nc = imported.catalog || {};
-                    nb.forEach(b => { if (!b.entryDate) b.entryDate = todayStr(); });
-                    replaceAllData(nb, nc);
-                    closeBackupModal();
-                    showToast(t('importSuccess', nb.length), 'success');
-                } else showToast(t('importInvalid'), 'error');
-            } catch (err) { showToast(t('importError'), 'error'); }
-        };
-        reader.readAsText(file);
-    } else if (ext === 'csv' || ext === 'xlsx' || ext === 'xls') {
-        reader.onload = function(e) {
-            try {
-                const data = new Uint8Array(e.target.result);
-                const workbook = XLSX.read(data, { type: 'array' });
+
+    reader.onload = function(e) {
+        try {
+            let importedBatches = [], importedCatalog = {};
+            if (fileName.endsWith('.json')) {
+                const parsed = JSON.parse(e.target.result);
+                if (!parsed || !Array.isArray(parsed.batches)) { showToast(t('importInvalid'), 'error'); return; }
+                importedBatches = parsed.batches; importedCatalog = parsed.catalog || {};
+                if (Array.isArray(parsed.history)) mergeHistory(parsed.history);
+            } else if (fileName.endsWith('.csv') || fileName.endsWith('.xlsx') || fileName.endsWith('.xls')) {
+                const workbook = XLSX.read(e.target.result, { type: 'binary' });
                 const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
                 const rows = XLSX.utils.sheet_to_json(firstSheet);
-                if (rows.length === 0) { showToast(t('importInvalid'), 'error'); return; }
-                const importedBatches = rows.map((row, idx) => {
-                    const barcode = row['الباركود'] || row['Barcode'] || row['barcode'] || '';
-                    const name = row['اسم الصنف'] || row['Product Name'] || row['name'] || row['Name'] || '';
-                    const categoryLabel = row['القسم'] || row['Category'] || row['category'] || '';
-                    const entryDate = row['تاريخ الدخول'] || row['Entry Date'] || row['entryDate'] || todayStr();
-                    const expiryDate = row['تاريخ الانتهاء'] || row['Expiry Date'] || row['expiryDate'] || row['Expiry'] || '';
-                    const qty = parseInt(row['الكمية'] || row['Quantity'] || row['qty'] || 1) || 1;
-                    const alertDays = parseInt(row['أيام التنبيه'] || row['Alert Days'] || row['alertDays'] || 7) || 7;
-                    const priceRaw = row['السعر'] ?? row['Price'] ?? row['price'] ?? '';
-                    const price = priceRaw === '' ? null : (parseFloat(priceRaw) || null);
-                    let category = 'other';
-                    const catLower = String(categoryLabel).toLowerCase();
-                    if (catLower.includes('ألبان') || catLower.includes('dairy')) category = 'dairy';
-                    else if (catLower.includes('معلب') || catLower.includes('canned')) category = 'canned';
-                    else if (catLower.includes('مشروب') || catLower.includes('drink')) category = 'drinks';
-                    else if (catLower.includes('حلو') || catLower.includes('sweet')) category = 'sweets';
-                    else if (catLower.includes('مجمد') || catLower.includes('frozen')) category = 'frozen';
-                    if (!name) return null;
-                    return { id: 'batch-' + Date.now() + '-' + idx, barcode: String(barcode), name: String(name), category, entryDate: String(entryDate), expiryDate: String(expiryDate), qty, alertDays, price, image: '' };
-                }).filter(Boolean);
-                if (importedBatches.length === 0) { showToast(t('importInvalid'), 'error'); return; }
-                openConfirmDialog(
-                    currentLang === 'ar' ? 'استيراد البيانات؟' : 'Import data?',
-                    currentLang === 'ar' ? `سيتم استبدال البيانات الحالية بـ ${importedBatches.length} صنف.` : `Replace with ${importedBatches.length} items?`,
-                    () => {
-                        const nc = {};
-                        importedBatches.forEach(b => { if (b.barcode) nc[b.barcode] = { name: b.name, category: b.category, image: b.image, alertDays: b.alertDays, price: b.price }; });
-                        replaceAllData(importedBatches, nc);
-                        closeBackupModal();
-                        showToast(t('importSuccess', importedBatches.length), 'success');
-                    }
-                );
-            } catch (err) { console.error(err); showToast(t('importError'), 'error'); }
-        };
-        reader.readAsArrayBuffer(file);
-    } else showToast(t('importInvalid'), 'error');
+                importedBatches = rows.map((r, idx) => {
+                    const name = r['اسم الصنف'] || r['Product Name'] || r['name'] || r['الاسم'] || `منتج ${idx+1}`;
+                    const barcode = String(r['الباركود'] || r['Barcode'] || r['barcode'] || '').trim();
+                    const expiryDate = r['تاريخ الانتهاء'] || r['Expiry Date'] || r['expiryDate'] || r['التاريخ'] || '';
+                    const entryDate = r['تاريخ الدخول'] || r['Entry Date'] || r['entryDate'] || todayStr();
+                    const qty = parseInt(r['الكمية'] || r['Quantity'] || r['qty']) || 1;
+                    const alertDays = parseInt(r['أيام التنبيه'] || r['Alert Days'] || r['alertDays']) || 7;
+                    const pVal = r['السعر'] ?? r['Price'] ?? r['price'];
+                    const price = (pVal != null && pVal !== '' && !isNaN(parseFloat(pVal))) ? Math.max(0, parseFloat(pVal)) : null;
+                    const catRaw = r['القسم'] || r['Category'] || r['category'] || 'other';
+                    const category = mapCategory(catRaw);
+                    const batch = { id: 'imp-' + Date.now() + '-' + idx, barcode, name, category, expiryDate: normalizeDate(expiryDate), entryDate: normalizeDate(entryDate) || todayStr(), qty, alertDays, price, image: '' };
+                    if (barcode) importedCatalog[barcode] = { name, category, image: '', alertDays, price };
+                    return batch;
+                }).filter(b => b.expiryDate);
+            } else { showToast(t('importInvalid'), 'error'); return; }
+
+            importedBatches.forEach(b => { if (!b.entryDate) b.entryDate = todayStr(); });
+
+            openConfirmDialog(
+                currentLang === 'ar' ? 'استعادة البيانات؟' : 'Restore Data?',
+                currentLang === 'ar' ? `سيتم استبدال البيانات الحالية بـ ${importedBatches.length} صنف من الملف (وسيتزامن مع السحابة).` : `Replace with ${importedBatches.length} items?`,
+                () => {
+                    replaceAllData(importedBatches, importedCatalog);
+                    closeBackupModal();
+                    showToast(t('importSuccess', importedBatches.length), 'success');
+                }
+            );
+        } catch (err) { console.error(err); showToast(t('importError'), 'error'); }
+    };
+
+    if (fileName.endsWith('.json')) reader.readAsText(file);
+    else reader.readAsBinaryString(file);
+    event.target.value = '';
+}
+
+function mapCategory(raw) {
+    const s = String(raw).toLowerCase();
+    if (s.includes('ألبان') || s.includes('dairy') || s.includes('لبن') || s.includes('جبن')) return 'dairy';
+    if (s.includes('معلب') || s.includes('canned')) return 'canned';
+    if (s.includes('مشروب') || s.includes('drink') || s.includes('عصير')) return 'drinks';
+    if (s.includes('حلوي') || s.includes('sweet') || s.includes('شوكو')) return 'sweets';
+    if (s.includes('مجمد') || s.includes('frozen')) return 'frozen';
+    return 'other';
+}
+
+function normalizeDate(val) {
+    if (!val) return '';
+    if (typeof val === 'number') {
+        const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+        return d.toISOString().split('T')[0];
+    }
+    const str = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+    const d = new Date(str);
+    if (!isNaN(d.getTime())) return d.toISOString().split('T')[0];
+    return '';
 }
 
 function requestClearAll() {
-    closeBackupModal();
     openConfirmDialog(t('clearAllConfirmTitle'), t('clearAllConfirmMsg'), () => {
+        localStorage.removeItem(STORAGE_KEYS.BATCHES);
+        localStorage.removeItem(STORAGE_KEYS.CATALOG);
+        localStorage.removeItem(STORAGE_KEYS.FORM_DRAFT);
         replaceAllData([], {});
+        closeBackupModal();
         showToast(t('clearAllSuccess'), 'success');
-    });
-}
-
-function openAIModal() { document.getElementById('aiModal').classList.remove('hidden'); document.getElementById('aiContent').innerHTML = ''; lucide.createIcons(); }
-function closeAIModal() { document.getElementById('aiModal').classList.add('hidden'); }
-
-function showAILoading(callback) {
-    const loader = document.getElementById('aiLoading');
-    loader.classList.remove('hidden');
-    document.getElementById('aiContent').innerHTML = '';
-    setTimeout(() => { loader.classList.add('hidden'); callback(); }, 600);
-}
-
-function aiCard(icon, title, body, color = 'purple') {
-    return `<div class="bg-${color}-50 border border-${color}-200 rounded-2xl p-4">
-        <div class="flex items-center gap-2 mb-2">
-            <i data-lucide="${icon}" class="w-5 h-5 text-${color}-600"></i>
-            <h4 class="font-extrabold text-${color}-900 text-sm">${title}</h4>
-        </div>
-        <div class="text-xs text-${color}-800 leading-relaxed font-semibold">${body}</div>
-    </div>`;
-}
-
-function runAIAnalysis() {
-    showAILoading(() => {
-        if (batches.length === 0) { document.getElementById('aiContent').innerHTML = aiCard('info', t('aiAnalysisTitle'), t('aiNoData'), 'slate'); lucide.createIcons(); return; }
-        const counts = { expired: 0, danger: 0, warning: 0, safe: 0 };
-        let totalQty = 0; const catCount = {};
-        batches.forEach(b => { const st = getBatchStatus(b); counts[st.key]++; totalQty += b.qty; catCount[b.category] = (catCount[b.category] || 0) + b.qty; });
-        const riskRate = Math.round(((counts.expired + counts.danger) / batches.length) * 100);
-        const topCat = Object.entries(catCount).sort((a, b) => b[1] - a[1])[0];
-        document.getElementById('aiContent').innerHTML = aiCard('bar-chart-3', t('aiAnalysisTitle'), `
-            <div class="grid grid-cols-2 gap-2 mt-1">
-                <div class="bg-white rounded-lg p-2 text-center border border-purple-100"><div class="text-lg font-extrabold text-purple-700">${batches.length}</div><div class="text-[10px]">${t('aiTotal')}</div></div>
-                <div class="bg-white rounded-lg p-2 text-center border border-purple-100"><div class="text-lg font-extrabold text-purple-700">${totalQty}</div><div class="text-[10px]">${t('aiTotalQty')}</div></div>
-                <div class="bg-white rounded-lg p-2 text-center border border-purple-100"><div class="text-lg font-extrabold text-purple-700">${Object.keys(catCount).length}</div><div class="text-[10px]">${t('aiCategories')}</div></div>
-                <div class="bg-white rounded-lg p-2 text-center border border-purple-100"><div class="text-lg font-extrabold ${riskRate > 30 ? 'text-red-600' : 'text-emerald-600'}">${riskRate}%</div><div class="text-[10px]">${t('aiRiskRate')}</div></div>
-            </div>
-            ${topCat ? `<p class="mt-2 text-[11px]">📦 ${getCategoryLabel(topCat[0])}: <b>${topCat[1]}</b></p>` : ''}
-        `, 'purple');
-        lucide.createIcons();
-    });
-}
-
-function runAIPriority() {
-    showAILoading(() => {
-        if (batches.length === 0) { document.getElementById('aiContent').innerHTML = aiCard('info', t('aiPriorityTitle'), t('aiNoData'), 'slate'); lucide.createIcons(); return; }
-        const enriched = batches.map(b => ({ ...b, st: getBatchStatus(b) })).sort((a, b) => a.st.days - b.st.days);
-        const top5 = enriched.slice(0, 5);
-        document.getElementById('aiContent').innerHTML = aiCard('list-ordered', t('aiPriorityTitle'), `
-            <div class="space-y-2">
-                ${top5.map((b, i) => `
-                    <div class="flex items-center gap-2 bg-white rounded-lg p-2 border border-indigo-100">
-                        <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold flex items-center justify-center">${i+1}</span>
-                        <div class="flex-1 min-w-0">
-                            <div class="font-bold text-indigo-900 break-words text-[11px]">${escapeHtml(b.name)}</div>
-                            <div class="text-[10px] text-indigo-600">${b.st.label} · ${t('qty')} ${b.qty}</div>
-                        </div>
-                    </div>
-                `).join('')}
-            </div>
-        `, 'indigo');
-        lucide.createIcons();
-    });
-}
-
-function runAIReport() {
-    showAILoading(() => {
-        const counts = { expired: 0, danger: 0, warning: 0, safe: 0 };
-        let totalQty = 0;
-        batches.forEach(b => { counts[getBatchStatus(b).key]++; totalQty += b.qty; });
-        document.getElementById('aiContent').innerHTML = aiCard('file-text', t('aiReportTitle'), `
-            <table class="w-full text-[11px]">
-                <tr><td>🔴 ${t('statExpired')}</td><td class="text-right font-extrabold">${counts.expired}</td></tr>
-                <tr><td>🟠 ${t('statDanger')}</td><td class="text-right font-extrabold">${counts.danger}</td></tr>
-                <tr><td>🟡 ${t('statWarning')}</td><td class="text-right font-extrabold">${counts.warning}</td></tr>
-                <tr><td>🟢 ${t('statSafe')}</td><td class="text-right font-extrabold">${counts.safe}</td></tr>
-                <tr class="border-t border-emerald-200"><td class="pt-1">📦 ${t('aiTotalQty')}</td><td class="text-right font-extrabold pt-1">${totalQty}</td></tr>
-            </table>
-            <div class="mt-2 text-[10px] text-emerald-700">${new Date().toLocaleString(currentLang === 'ar' ? 'ar-EG' : 'en-US')}</div>
-        `, 'emerald');
-        lucide.createIcons();
-    });
-}
-
-function runAIAdvice() {
-    showAILoading(() => {
-        if (batches.length === 0) { document.getElementById('aiContent').innerHTML = aiCard('info', t('aiAdviceTitle'), t('aiNoData'), 'slate'); lucide.createIcons(); return; }
-        const tips = [];
-        let expired = 0, danger = 0;
-        batches.forEach(b => { const k = getBatchStatus(b).key; if (k === 'expired') expired++; if (k === 'danger') danger++; });
-        if (expired > 0) tips.push(currentLang === 'ar' ? `🚨 أزل ${expired} منتج منتهي فوراً.` : `🚨 Remove ${expired} expired products immediately.`);
-        if (danger > 0) tips.push(currentLang === 'ar' ? `⚡ ضع ${danger} منتج في عرض ترويجي.` : `⚡ Place ${danger} items in a promotional display.`);
-        if (expired === 0 && danger === 0) tips.push(currentLang === 'ar' ? '✅ وضعك ممتاز! استمر في المتابعة.' : '✅ Excellent! Continue monitoring.');
-        tips.push(currentLang === 'ar' ? '💾 لا تنسَ تصدير نسخة احتياطية أسبوعياً.' : '💾 Do not forget to export a weekly backup.');
-        if (batches.length > 20) tips.push(currentLang === 'ar' ? '📊 لديك مخزون كبير، فكر في تحليل الأكثر مبيعاً.' : '📊 Large inventory, consider analyzing best-sellers.');
-        document.getElementById('aiContent').innerHTML = aiCard('lightbulb', t('aiAdviceTitle'), `<ul class="space-y-1.5">${tips.map(tip => `<li>${tip}</li>`).join('')}</ul>`, 'amber');
-        lucide.createIcons();
     });
 }
 
@@ -3699,61 +3898,135 @@ function openConfirmDialog(title, message, onConfirm) {
     document.getElementById('confirmDialog').classList.remove('hidden');
 }
 
-function closeConfirmDialog() {
-    document.getElementById('confirmDialog').classList.add('hidden');
-    confirmCallback = null;
-}
+function closeConfirmDialog() { document.getElementById('confirmDialog').classList.add('hidden'); confirmCallback = null; }
+document.getElementById('confirmYesBtn').addEventListener('click', () => { if (confirmCallback) confirmCallback(); closeConfirmDialog(); });
 
-document.getElementById('confirmYesBtn').onclick = function() {
-    const cb = confirmCallback;
-    closeConfirmDialog();
-    if (cb) cb();
-};
-
-function showToast(text, type = 'success') {
+function showToast(message, type = 'success') {
     const toast = document.getElementById('toast');
     const icon = document.getElementById('toastIcon');
-    const textEl = document.getElementById('toastText');
-    icon.textContent = type === 'error' ? '❌' : (type === 'warning' ? '⚠️' : '✅');
-    textEl.textContent = text;
+    const text = document.getElementById('toastText');
+    const content = document.getElementById('toastContent');
+    text.textContent = message;
+    content.className = 'px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2 border max-w-xs text-center ';
+    if (type === 'success') { content.classList.add('bg-slate-900', 'text-white', 'border-emerald-500/50'); icon.innerHTML = '✅'; }
+    else if (type === 'warning') { content.classList.add('bg-amber-950', 'text-amber-100', 'border-amber-500'); icon.innerHTML = '⚠️'; }
+    else { content.classList.add('bg-red-950', 'text-red-100', 'border-red-500'); icon.innerHTML = '❌'; }
     toast.classList.remove('opacity-0', '-translate-y-2');
     toast.classList.add('opacity-100', 'translate-y-0');
     clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => {
-        toast.classList.remove('opacity-100', 'translate-y-0');
-        toast.classList.add('opacity-0', '-translate-y-2');
-    }, 3500);
+    toastTimeout = setTimeout(() => { toast.classList.remove('opacity-100', 'translate-y-0'); toast.classList.add('opacity-0', '-translate-y-2'); }, 3500);
 }
 
-function copyToClipboard(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        return navigator.clipboard.writeText(text);
-    }
-    return new Promise((resolve, reject) => {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); resolve(); } catch (e) { reject(e); }
-        document.body.removeChild(ta);
-    });
+// ==========================================
+// المساعد الذكي AI
+// ==========================================
+function openAIModal() { document.getElementById('aiModal').classList.remove('hidden'); runAIAnalysis(); lucide.createIcons(); }
+function closeAIModal() { document.getElementById('aiModal').classList.add('hidden'); }
+function showAILoading() { document.getElementById('aiLoading').classList.remove('hidden'); document.getElementById('aiContent').innerHTML = ''; }
+function hideAILoading() { document.getElementById('aiLoading').classList.add('hidden'); }
+
+function runAIAnalysis() {
+    showAILoading();
+    setTimeout(() => {
+        hideAILoading();
+        if (batches.length === 0) { document.getElementById('aiContent').innerHTML = `<div class="bg-slate-100 rounded-2xl p-4 text-center text-sm text-slate-600 font-bold">${t('aiNoData')}</div>`; return; }
+        let expired = [], danger = [], warning = [], safe = [], totalQty = 0, categories = {};
+        batches.forEach(b => {
+            const st = getBatchStatus(b); totalQty += b.qty;
+            if (!categories[b.category]) categories[b.category] = { count: 0, risk: 0, qty: 0 };
+            categories[b.category].count++; categories[b.category].qty += b.qty;
+            if (st.key === 'expired') { expired.push(b); categories[b.category].risk++; }
+            else if (st.key === 'danger') { danger.push(b); categories[b.category].risk++; }
+            else if (st.key === 'warning') warning.push(b);
+            else safe.push(b);
+        });
+        const riskRate = Math.round(((expired.length + danger.length) / batches.length) * 100);
+        const catBreakdown = Object.entries(categories).map(([cat, data]) => {
+            const catRisk = Math.round((data.risk / data.count) * 100);
+            return `<div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl text-xs">
+                <span class="font-bold text-slate-800">${getCategoryLabel(cat)}</span>
+                <div class="flex items-center gap-2"><span class="text-slate-600">${data.count}</span>
+                <span class="px-2 py-0.5 rounded-md font-bold ${catRisk > 30 ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">${catRisk}%</span></div></div>`;
+        }).join('');
+        document.getElementById('aiContent').innerHTML = `
+            <div class="bg-gradient-to-br from-purple-50 to-indigo-50 border border-purple-200 rounded-2xl p-4 space-y-3">
+                <h4 class="font-extrabold text-purple-900 text-sm">${t('aiAnalysisTitle')}</h4>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                    <div class="bg-white rounded-xl p-2.5 border border-slate-200"><div class="text-lg font-extrabold text-slate-900">${batches.length}</div><div class="text-[10px] text-slate-500 font-bold">${t('aiTotal')}</div></div>
+                    <div class="bg-white rounded-xl p-2.5 border border-slate-200"><div class="text-lg font-extrabold text-emerald-600">${totalQty}</div><div class="text-[10px] text-slate-500 font-bold">${t('aiTotalQty')}</div></div>
+                    <div class="bg-white rounded-xl p-2.5 border border-slate-200"><div class="text-lg font-extrabold text-indigo-600">${Object.keys(categories).length}</div><div class="text-[10px] text-slate-500 font-bold">${t('aiCategories')}</div></div>
+                    <div class="bg-white rounded-xl p-2.5 border border-slate-200"><div class="text-lg font-extrabold ${riskRate > 25 ? 'text-red-600' : 'text-emerald-600'}">${riskRate}%</div><div class="text-[10px] text-slate-500 font-bold">${t('aiRiskRate')}</div></div>
+                </div>
+                <div class="space-y-1.5"><div class="text-xs font-bold text-slate-700">${t('aiCategories')}:</div>${catBreakdown}</div>
+            </div>`;
+        lucide.createIcons();
+    }, 300);
 }
 
-document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-        closeDrawer();
-        closeImageViewer();
-        closeProductDetail();
-        closeHistoryModal();
-    }
-});
+function runAIPriority() {
+    showAILoading();
+    setTimeout(() => {
+        hideAILoading();
+        if (batches.length === 0) { document.getElementById('aiContent').innerHTML = `<div class="bg-slate-100 rounded-2xl p-4 text-center text-sm text-slate-600 font-bold">${t('aiNoData')}</div>`; return; }
+        const sorted = batches.map(b => ({ ...b, status: getBatchStatus(b) })).filter(b => b.status.days <= 30).sort((a, b) => a.status.days - b.status.days);
+        if (sorted.length === 0) { document.getElementById('aiContent').innerHTML = `<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center text-sm text-emerald-800 font-bold">${t('aiHealthy')}</div>`; return; }
+        const list = sorted.slice(0, 8).map((item, idx) => {
+            let color = 'bg-amber-50 border-amber-200 text-amber-900', action = t('aiActionMonitor');
+            if (item.status.days < 0) { color = 'bg-red-50 border-red-200 text-red-900'; action = t('aiActionRequired'); }
+            else if (item.status.days <= item.alertDays) { color = 'bg-orange-50 border-orange-200 text-orange-900'; action = t('aiActionSoon'); }
+            return `<div class="border ${color} rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 min-w-0"><span class="w-6 h-6 rounded-full bg-slate-900 text-white font-extrabold flex items-center justify-center shrink-0 text-[11px]">${idx + 1}</span>
+                <div class="min-w-0"><div class="font-extrabold truncate">${escapeHtml(item.name)}</div><div class="text-[10px] opacity-80">${item.status.label} · ${t('qty')} ${item.qty}</div></div></div>
+                <span class="px-2 py-1 rounded-lg bg-white/80 font-extrabold text-[10px] whitespace-nowrap">${action}</span></div>`;
+        }).join('');
+        document.getElementById('aiContent').innerHTML = `<div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 space-y-2.5"><h4 class="font-extrabold text-indigo-900 text-sm">${t('aiPriorityTitle')}</h4><div class="space-y-2">${list}</div></div>`;
+        lucide.createIcons();
+    }, 300);
+}
 
-document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') { saveData(); saveFilters(); }
-});
-window.addEventListener('beforeunload', () => { saveData(); saveFilters(); });
+function runAIReport() {
+    showAILoading();
+    setTimeout(() => {
+        hideAILoading();
+        if (batches.length === 0) { document.getElementById('aiContent').innerHTML = `<div class="bg-slate-100 rounded-2xl p-4 text-center text-sm text-slate-600 font-bold">${t('aiNoData')}</div>`; return; }
+        let expired = 0, danger = 0, warning = 0, safe = 0, totalQty = 0;
+        batches.forEach(b => { const st = getBatchStatus(b); totalQty += b.qty; if (st.key === 'expired') expired++; else if (st.key === 'danger') danger++; else if (st.key === 'warning') warning++; else safe++; });
+        const today = new Date().toLocaleDateString(currentLang === 'ar' ? 'ar-SA' : 'en-US');
+        document.getElementById('aiContent').innerHTML = `
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3 text-xs">
+                <div class="flex items-center justify-between border-b border-emerald-200 pb-2"><h4 class="font-extrabold text-emerald-900 text-sm">${t('aiReportTitle')}</h4><span class="text-[11px] font-bold text-emerald-700">${today}</span></div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-white p-2.5 rounded-xl border border-emerald-100"><span class="text-slate-500">${t('aiTotal')}:</span> <strong class="text-slate-900">${batches.length}</strong></div>
+                    <div class="bg-white p-2.5 rounded-xl border border-emerald-100"><span class="text-slate-500">${t('aiTotalQty')}:</span> <strong class="text-emerald-700">${totalQty}</strong></div>
+                    <div class="bg-red-50 p-2.5 rounded-xl border border-red-200"><span class="text-red-700">${t('statExpired')}:</span> <strong class="text-red-800">${expired}</strong></div>
+                    <div class="bg-orange-50 p-2.5 rounded-xl border border-orange-200"><span class="text-orange-700">${t('statDanger')}:</span> <strong class="text-orange-800">${danger}</strong></div>
+                    <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-200"><span class="text-amber-700">${t('statWarning')}:</span> <strong class="text-amber-800">${warning}</strong></div>
+                    <div class="bg-emerald-100 p-2.5 rounded-xl border border-emerald-300"><span class="text-emerald-800">${t('statSafe')}:</span> <strong class="text-emerald-900">${safe}</strong></div>
+                </div>
+            </div>`;
+        lucide.createIcons();
+    }, 300);
+}
+
+function runAIAdvice() {
+    showAILoading();
+    setTimeout(() => {
+        hideAILoading();
+        const tips = [];
+        const expired = batches.filter(b => getBatchStatus(b).key === 'expired');
+        const danger = batches.filter(b => getBatchStatus(b).key === 'danger');
+        if (expired.length > 0) tips.push({ icon: '🚨', text: currentLang === 'ar' ? `يوجد ${expired.length} صنف منتهي الصلاحية! قم بإزالتها فوراً.` : `${expired.length} expired items! Remove immediately.` });
+        if (danger.length > 0) tips.push({ icon: '🔥', text: currentLang === 'ar' ? `${danger.length} أصناف في منطقة الخطر. ضعها في مقدمة الرف أو قدم خصماً.` : `${danger.length} items in danger zone. Apply FEFO.` });
+        tips.push({ icon: '📦', text: currentLang === 'ar' ? 'طبق مبدأ FIFO: ما يدخل أولاً يخرج أولاً.' : 'Apply FIFO: First In, First Out.' });
+        tips.push({ icon: '💾', text: currentLang === 'ar' ? 'احفظ نسخة احتياطية Excel مع الصور كل أسبوع.' : 'Export Excel with Images weekly.' });
+        document.getElementById('aiContent').innerHTML = `
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2.5">
+                <h4 class="font-extrabold text-amber-900 text-sm">${t('aiAdviceTitle')}</h4>
+                ${tips.map(tip => `<div class="bg-white border border-amber-200 rounded-xl p-3 flex items-start gap-2.5 text-xs"><span class="text-base shrink-0">${tip.icon}</span><p class="font-semibold text-slate-800 leading-relaxed">${tip.text}</p></div>`).join('')}
+            </div>`;
+        lucide.createIcons();
+    }, 300);
+}
 </script>
 </body>
 </html>
